@@ -1,0 +1,64 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "serverName": "postgres-readonly-official",
+  "result": {
+    "tools": [
+      {
+        "name": "list_tables",
+        "description": "List all user tables and views in the connected PostgreSQL database schema.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "schema": {
+              "type": "string",
+              "description": "Target schema name (default: public).",
+              "maxLength": 64,
+              "pattern": "^[a-zA-Z0-9_]+$"
+            }
+          }
+        },
+        "annotations": {
+          "readOnlyHint": true
+        }
+      },
+      {
+        "name": "describe_table",
+        "description": "Return column definitions, primary keys, and indexes for a PostgreSQL table.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "table": {
+              "type": "string",
+              "description": "Target table name.",
+              "maxLength": 64,
+              "pattern": "^[a-zA-Z0-9_]+$"
+            }
+          },
+          "required": ["table"]
+        },
+        "annotations": {
+          "readOnlyHint": true
+        }
+      },
+      {
+        "name": "query_readonly",
+        "description": "Execute a read-only SELECT statement inside a READ ONLY PostgreSQL transaction.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "sql": {
+              "type": "string",
+              "description": "Read-only SELECT query.",
+              "maxLength": 4000
+            }
+          },
+          "required": ["sql"]
+        },
+        "annotations": {
+          "readOnlyHint": true
+        }
+      }
+    ]
+  }
+}

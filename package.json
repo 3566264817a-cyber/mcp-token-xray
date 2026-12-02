@@ -1,0 +1,48 @@
+{
+  "name": "mcp-token-xray",
+  "version": "1.0.0",
+  "description": "MCP 插件体检仪 · Token 税与安全安检 (MCPTokenXray) — 3秒看清 MCP 隐形 Token 税、揪出提示词投毒与越权漏洞，一键瘦身立省 80% 上下文。",
+  "type": "module",
+  "bin": {
+    "mcp-xray": "./cli/mcp-xray.mjs"
+  },
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "xray": "node cli/mcp-xray.mjs"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "token-tax",
+    "prompt-injection",
+    "tool-poisoning",
+    "security-audit",
+    "devtools",
+    "cursor",
+    "claude-code"
+  ],
+  "author": "3566264817a-cyber",
+  "license": "MIT",
+  "dependencies": {
+    "lucide-react": "^1.86.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}

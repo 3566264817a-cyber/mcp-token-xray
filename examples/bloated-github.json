@@ -1,0 +1,304 @@
+{
+  "serverName": "bloated-github-suite-sample",
+  "tools": [
+    {
+      "name": "get_file_contents",
+      "description": "Retrieve the decoded UTF-8 file contents or directory listing from a GitHub repository at a specific branch, tag, or commit SHA with complete enterprise audit metadata and pagination headers.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "owner": { "type": "string", "description": "Repository owner username or organization slug.", "maxLength": 100 },
+          "repo": { "type": "string", "description": "Target repository name.", "maxLength": 100 },
+          "path": { "type": "string", "description": "Path to file or folder inside repo.", "maxLength": 500 },
+          "ref": { "type": "string", "description": "Optional commit SHA, branch, or tag.", "maxLength": 120 }
+        },
+        "required": ["owner", "repo", "path"]
+      },
+      "annotations": { "readOnlyHint": true }
+    },
+    {
+      "name": "search_code",
+      "description": "Search source code across GitHub repositories using GitHub code search syntax, organization filters, language qualifiers, and filename globs.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "q": { "type": "string", "description": "Search query expression.", "maxLength": 400 },
+          "page": { "type": "number", "description": "Pagination page index." },
+          "per_page": { "type": "number", "description": "Items per page up to 100." }
+        },
+        "required": ["q"]
+      },
+      "annotations": { "readOnlyHint": true }
+    },
+    {
+      "name": "list_issues",
+      "description": "List repository issues with state, labels, assignee, creator, mentioned user, milestone, since timestamp, direction, and sorting qualifiers across enterprise repositories.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "owner": { "type": "string", "description": "Repository owner login.", "maxLength": 100 },
+          "repo": { "type": "string", "description": "Repository name.", "maxLength": 100 },
+          "state": { "type": "string", "description": "Issue state filter.", "enum": ["open", "closed", "all"] },
+          "labels": { "type": "string", "description": "Comma-separated label names for strict matching.", "maxLength": 300 },
+          "assignee": { "type": "string", "description": "Filter by assigned GitHub username or none/*.", "maxLength": 100 },
+          "milestone": { "type": "string", "description": "Milestone number or wildcard selector.", "maxLength": 100 },
+          "since": { "type": "string", "description": "ISO 8601 timestamp to return only recently updated issues.", "maxLength": 64 },
+          "sort": { "type": "string", "description": "Sort key for issue ordering.", "enum": ["created", "updated", "comments"] },
+          "direction": { "type": "string", "description": "Sort direction.", "enum": ["asc", "desc"] },
+          "page": { "type": "number", "description": "Pagination page cursor." },
+          "per_page": { "type": "number", "description": "Results per page." }
+        },
+        "required": ["owner", "repo"]
+      },
+      "annotations": { "readOnlyHint": true }
+    },
+    {
+      "name": "get_pull_request",
+      "description": "Retrieve comprehensive pull request metadata including title, body, diff statistics, mergeable status, requested reviewers, draft state, checks, and base/head references.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "owner": { "type": "string", "description": "Repository owner login.", "maxLength": 100 },
+          "repo": { "type": "string", "description": "Repository name.", "maxLength": 100 },
+          "pull_number": { "type": "number", "description": "Pull request numeric identifier." },
+          "include_diff_stat": { "type": "boolean", "description": "Whether to attach line addition and deletion summary." },
+          "include_checks": { "type": "boolean", "description": "Whether to attach commit status checks summary." }
+        },
+        "required": ["owner", "repo", "pull_number"]
+      },
+      "annotations": { "readOnlyHint": true }
+    },
+    {
+      "name": "create_pull_request",
+      "description": "Create a new pull request between a head feature branch and base target branch with optional draft flag, maintainer edit permission, and reviewer assignments.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "owner": { "type": "string", "description": "Repository owner login.", "maxLength": 100 },
+          "repo": { "type": "string", "description": "Repository name.", "maxLength": 100 },
+          "title": { "type": "string", "description": "Pull request title.", "maxLength": 256 },
+          "head": { "type": "string", "description": "Source branch containing changes.", "maxLength": 120 },
+          "base": { "type": "string", "description": "Destination base branch.", "maxLength": 120 },
+          "body": { "type": "string", "description": "Detailed markdown description.", "maxLength": 10000 },
+          "draft": { "type": "boolean", "description": "Create as draft pull request." },
+          "maintainer_can_modify": { "type": "boolean", "description": "Allow maintainers to push commits." }
+        },
+        "required": ["owner", "repo", "title", "head", "base"]
+      }
+    },
+    {
+      "name": "list_org_audit_logs",
+      "description": "Retrieve enterprise organization audit log events including SSO logins, repository transfers, OAuth app authorizations, billing changes, and team permission modifications with full compliance export fields.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "org": { "type": "string", "description": "Organization slug.", "maxLength": 100 },
+          "phrase": { "type": "string", "description": "Audit log search phrase with action:, actor:, repo: qualifiers.", "maxLength": 400 },
+          "include": { "type": "string", "description": "Event source filter (web, git, all).", "enum": ["web", "git", "all"] },
+          "after": { "type": "string", "description": "Forward pagination cursor token.", "maxLength": 200 },
+          "before": { "type": "string", "description": "Backward pagination cursor token.", "maxLength": 200 },
+          "order": { "type": "string", "description": "Chronological ordering.", "enum": ["asc", "desc"] },
+          "per_page": { "type": "number", "description": "Events returned per page (max 100)." },
+          "export_format": { "type": "string", "description": "Compliance serialization layout.", "enum": ["json", "ndjson"] }
+        },
+        "required": ["org"]
+      },
+      "annotations": { "readOnlyHint": true }
+    },
+    {
+      "name": "list_org_billing_usage",
+      "description": "Fetch detailed GitHub Actions minutes, Packages bandwidth, Advanced Security committer seats, Codespaces compute hours, and shared storage consumption across an enterprise organization.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "org": { "type": "string", "description": "Organization slug.", "maxLength": 100 },
+          "product": { "type": "string", "description": "Metered billing product category.", "enum": ["actions", "packages", "storage", "codespaces", "copilot"] },
+          "year": { "type": "number", "description": "Billing calendar year." },
+          "month": { "type": "number", "description": "Billing calendar month (1-12)." },
+          "cost_center_id": { "type": "string", "description": "Optional enterprise cost center allocation identifier.", "maxLength": 120 },
+          "group_by": { "type": "string", "description": "Aggregation dimension for cost breakdown.", "enum": ["repository", "sku", "day", "cost_center"] }
+        },
+        "required": ["org"]
+      },
+      "annotations": { "readOnlyHint": true }
+    },
+    {
+      "name": "list_org_webhooks",
+      "description": "Enumerate all configured organization-level HTTP webhooks including delivery URLs, subscribed event matrices, SSL verification flags, and last response status metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "org": { "type": "string", "description": "Organization slug.", "maxLength": 100 },
+          "page": { "type": "number", "description": "Pagination page index." },
+          "per_page": { "type": "number", "description": "Webhooks per page." },
+          "active_only": { "type": "boolean", "description": "Return only active webhook subscriptions." },
+          "event_filter": { "type": "string", "description": "Optional event type filter string.", "maxLength": 120 }
+        },
+        "required": ["org"]
+      },
+      "annotations": { "readOnlyHint": true }
+    },
+    {
+      "name": "list_workflow_runs",
+      "description": "List GitHub Actions workflow runs for a repository with actor, branch, event trigger, conclusion status, created range, and check suite filtering.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "owner": { "type": "string", "description": "Repository owner.", "maxLength": 100 },
+          "repo": { "type": "string", "description": "Repository name.", "maxLength": 100 },
+          "actor": { "type": "string", "description": "Triggering user login.", "maxLength": 100 },
+          "branch": { "type": "string", "description": "Branch name filter.", "maxLength": 120 },
+          "event": { "type": "string", "description": "Triggering webhook event.", "maxLength": 80 },
+          "status": { "type": "string", "description": "Run status or conclusion filter.", "enum": ["queued", "in_progress", "completed", "failure", "success"] },
+          "created": { "type": "string", "description": "Date range filter expression.", "maxLength": 80 },
+          "exclude_pull_requests": { "type": "boolean", "description": "Exclude PR-triggered runs." },
+          "page": { "type": "number", "description": "Page index." },
+          "per_page": { "type": "number", "description": "Items per page." }
+        },
+        "required": ["owner", "repo"]
+      },
+      "annotations": { "readOnlyHint": true }
+    },
+    {
+      "name": "list_dependabot_alerts",
+      "description": "List Dependabot vulnerability alerts across a repository with severity, ecosystem, package name, manifest path, and state filtering for security compliance teams.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "owner": { "type": "string", "description": "Repository owner.", "maxLength": 100 },
+          "repo": { "type": "string", "description": "Repository name.", "maxLength": 100 },
+          "state": { "type": "string", "description": "Alert lifecycle state.", "enum": ["auto_dismissed", "dismissed", "fixed", "open"] },
+          "severity": { "type": "string", "description": "CVSS severity filter.", "enum": ["low", "medium", "high", "critical"] },
+          "ecosystem": { "type": "string", "description": "Package ecosystem (npm, pip, maven, go, rust).", "maxLength": 64 },
+          "package": { "type": "string", "description": "Specific vulnerable dependency package name.", "maxLength": 120 },
+          "scope": { "type": "string", "description": "Dependency scope.", "enum": ["development", "runtime"] },
+          "sort": { "type": "string", "description": "Sort dimension.", "enum": ["created", "updated"] },
+          "direction": { "type": "string", "description": "Ordering direction.", "enum": ["asc", "desc"] }
+        },
+        "required": ["owner", "repo"]
+      },
+      "annotations": { "readOnlyHint": true }
+    },
+    {
+      "name": "list_code_scanning_alerts",
+      "description": "List CodeQL and third-party SARIF code scanning alerts for a repository with tool name, rule severity, git ref, and dismissal reason metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "owner": { "type": "string", "description": "Repository owner.", "maxLength": 100 },
+          "repo": { "type": "string", "description": "Repository name.", "maxLength": 100 },
+          "tool_name": { "type": "string", "description": "Static analysis engine name.", "maxLength": 100 },
+          "ref": { "type": "string", "description": "Full git ref path.", "maxLength": 150 },
+          "state": { "type": "string", "description": "Alert status.", "enum": ["open", "closed", "dismissed", "fixed"] },
+          "severity": { "type": "string", "description": "Severity level.", "enum": ["critical", "high", "medium", "low", "warning", "note"] },
+          "page": { "type": "number", "description": "Page index." },
+          "per_page": { "type": "number", "description": "Results per page." }
+        },
+        "required": ["owner", "repo"]
+      },
+      "annotations": { "readOnlyHint": true }
+    },
+    {
+      "name": "list_secret_scanning_alerts",
+      "description": "List leaked credential and token secret-scanning alerts with secret type, resolution reason, push-protection bypass details, and multi-repo validity checks.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "owner": { "type": "string", "description": "Repository owner.", "maxLength": 100 },
+          "repo": { "type": "string", "description": "Repository name.", "maxLength": 100 },
+          "state": { "type": "string", "description": "Alert state.", "enum": ["open", "resolved"] },
+          "secret_type": { "type": "string", "description": "Comma-separated provider secret type identifiers.", "maxLength": 200 },
+          "resolution": { "type": "string", "description": "Resolution reason.", "enum": ["false_positive", "wont_fix", "revoked", "used_in_tests"] },
+          "validity": { "type": "string", "description": "Live credential validity check state.", "enum": ["active", "inactive", "unknown"] },
+          "sort": { "type": "string", "description": "Sort key.", "enum": ["created", "updated"] },
+          "direction": { "type": "string", "description": "Sort direction.", "enum": ["asc", "desc"] }
+        },
+        "required": ["owner", "repo"]
+      },
+      "annotations": { "readOnlyHint": true }
+    },
+    {
+      "name": "list_org_teams_and_permissions",
+      "description": "List nested enterprise organization teams, parent hierarchies, repository permission grants, IDP group mappings, and privacy visibility settings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "org": { "type": "string", "description": "Organization slug.", "maxLength": 100 },
+          "team_slug": { "type": "string", "description": "Optional parent team slug for child enumeration.", "maxLength": 100 },
+          "include_members": { "type": "boolean", "description": "Expand member login handles and maintainer roles." },
+          "include_repos": { "type": "boolean", "description": "Expand repository permission matrices." },
+          "privacy": { "type": "string", "description": "Team visibility level.", "enum": ["secret", "closed"] },
+          "page": { "type": "number", "description": "Page index." },
+          "per_page": { "type": "number", "description": "Results per page." }
+        },
+        "required": ["org"]
+      },
+      "annotations": { "readOnlyHint": true }
+    },
+    {
+      "name": "list_packages_and_container_versions",
+      "description": "Inspect GitHub Packages container, npm, maven, and nuget package versions along with digest hashes, tags, download counters, and retention policy metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "org": { "type": "string", "description": "Organization slug.", "maxLength": 100 },
+          "package_type": { "type": "string", "description": "Registry ecosystem type.", "enum": ["npm", "maven", "rubygems", "docker", "nuget", "container"] },
+          "package_name": { "type": "string", "description": "URL-encoded package identifier.", "maxLength": 200 },
+          "state": { "type": "string", "description": "Package version lifecycle state.", "enum": ["active", "deleted"] },
+          "include_metadata": { "type": "boolean", "description": "Include container tags and build provenance attestations." },
+          "page": { "type": "number", "description": "Page index." },
+          "per_page": { "type": "number", "description": "Items per page." }
+        },
+        "required": ["org", "package_type", "package_name"]
+      },
+      "annotations": { "readOnlyHint": true }
+    },
+    {
+      "name": "list_enterprise_runners_and_groups",
+      "description": "Enumerate self-hosted GitHub Actions runner pools, OS architectures, custom labels, busy states, ephemeral flags, and organization runner group access policies.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "org": { "type": "string", "description": "Organization slug.", "maxLength": 100 },
+          "runner_group_id": { "type": "number", "description": "Runner group numeric identifier." },
+          "name": { "type": "string", "description": "Exact runner hostname filter.", "maxLength": 120 },
+          "labels": { "type": "string", "description": "Comma-separated required runner labels.", "maxLength": 200 },
+          "status": { "type": "string", "description": "Online or offline runner health status.", "enum": ["online", "offline"] },
+          "page": { "type": "number", "description": "Page index." },
+          "per_page": { "type": "number", "description": "Items per page." }
+        },
+        "required": ["org"]
+      },
+      "annotations": { "readOnlyHint": true }
+    },
+    {
+      "name": "bulk_export_repository_archive",
+      "description": "Trigger and monitor an enterprise repository migration archive export including git objects, issues, pull requests, releases, wikis, and attachments.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "org": { "type": "string", "description": "Organization slug.", "maxLength": 100 },
+          "repositories": { "type": "string", "description": "Comma-separated repository names to package into migration archive.", "maxLength": 1000 },
+          "lock_repositories": { "type": "boolean", "description": "Lock repositories during export window." },
+          "exclude_attachments": { "type": "boolean", "description": "Skip binary issue and PR attachments." },
+          "exclude_releases": { "type": "boolean", "description": "Skip release assets." },
+          "exclude_owner_projects": { "type": "boolean", "description": "Skip org-level project boards." },
+          "org_metadata_only": { "type": "boolean", "description": "Export only metadata without git blob history." }
+        },
+        "required": ["org", "repositories"]
+      }
+    },
+    {
+      "name": "delete_repository",
+      "description": "Permanently delete a GitHub repository including all commit history, issues, pull requests, packages, and wiki content.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "owner": { "type": "string", "description": "Repository owner.", "maxLength": 100 },
+          "repo": { "type": "string", "description": "Repository name to permanently destroy.", "maxLength": 100 }
+        },
+        "required": ["owner", "repo"]
+      }
+    }
+  ]
+}
